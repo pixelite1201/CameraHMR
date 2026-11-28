@@ -22,6 +22,7 @@ class Dataset(torch.utils.data.Dataset):
                  cam_int: np.array = None,
                  train: bool = False,
                  img_path = None,
+                 is_bgr: bool = True,
                  **kwargs):
         super().__init__()
         self.img_cv2 = img_cv2
@@ -30,6 +31,7 @@ class Dataset(torch.utils.data.Dataset):
 
         assert train == False, "ViTDetDataset is only for inference"
         self.train = train
+        self.is_bgr = is_bgr
         self.img_size = IMAGE_SIZE
         if cam_int is not None:
             self.cam_int = cam_int
@@ -68,7 +70,8 @@ class Dataset(torch.utils.data.Dataset):
                                                     border_mode=cv2.BORDER_CONSTANT)
 
 
-        img_patch = convert_cvimg_to_tensor( img_patch_cv[:, :, ::-1])
+        image = img_patch_cv[:, :, ::-1] if self.is_bgr else img_patch_cv
+        img_patch = convert_cvimg_to_tensor(image)
         # apply normalization
         # img_patch = self.normalize_img(torch.tensor(img_patch))
         for n_c in range(min(self.img_cv2.shape[2], 3)):
