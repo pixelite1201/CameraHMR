@@ -156,7 +156,9 @@ class HumanMeshEstimator:
 
         # Get Camera intrinsics using HumanFoV Model
         cam_int = self.get_cam_intrinsics(img_cv2)
-        dataset = Dataset(img_cv2, bbox_center, bbox_scale, cam_int, False, img_path)
+        dataset = Dataset(
+            img_cv2, bbox_center, bbox_scale, cam_int, False, img_path, is_bgr=False
+        )
         dataloader = torch.utils.data.DataLoader(dataset, batch_size=32, shuffle=False, num_workers=10)
 
         for batch in dataloader:
